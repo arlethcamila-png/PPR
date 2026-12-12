@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olva Connect — Operations overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#152642; --navy-2:#1c3357; --gold:#f9c241; --bg:#f1f3f8; --white:#ffffff;
+    --border:#e3e7ee; --blue:#2c4e96; --blue-bg:#e8eefc; --muted:#5b6b82; --ink:#152642; --accent-ie:#c9881a;
+    --good-bg:#dcf3e6; --good-ink:#13794b;
+    --warn-bg:#fdecc8; --warn-ink:#92610b;
+    --info-bg:#e1ecfb; --info-ink:#1d4f91;
+    --font-display:'Poppins',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);font-family:var(--font-body);color:var(--ink)}
+  h1,h2,h3{font-family:var(--font-display);margin:0}
+  .app{width:100%;min-height:100vh;background:var(--white);display:flex;flex-direction:column}
+  .body-wrap{display:flex;flex:1;min-height:100vh}
+
+  /* sidebar */
+  .sidebar{width:220px;background:var(--navy);padding:22px 18px;display:flex;flex-direction:column;flex-shrink:0}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo .mark{width:32px;height:32px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:800;font-size:16px;font-family:var(--font-display)}
+  .logo .name{color:#fff;font-weight:800;font-size:15px;line-height:1.15}
+  .logo .name span{display:block;font-weight:600;font-size:10px;color:#9fb1cb;letter-spacing:.1em}
+  .ws-label{color:#7d8fac;font-size:10.5px;font-weight:700;letter-spacing:.12em;margin:26px 0 10px}
+  .nav-item{display:flex;align-items:center;gap:10px;color:#c3d1e7;font-size:13px;font-weight:600;padding:10px 12px;border-radius:8px;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:var(--font-body)}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav-item.active{background:var(--navy-2);color:#fff}
+  .nav-item .num{opacity:.65;font-weight:700;width:18px;display:inline-block}
+  .sidebar-foot{margin-top:auto;color:#fff;font-size:11.5px;font-weight:700;line-height:1.5}
+  .sidebar-foot span{display:block;color:#8296b5;font-weight:400}
+
+  /* main */
+  .main{flex:1;padding:24px 28px;min-width:0}
+  .main-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .main-head h2{font-size:21px;font-weight:800}
+  .main-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .pilot-pill{background:var(--blue-bg);color:var(--blue);font-weight:700;font-size:12px;border-radius:999px;padding:7px 15px;white-space:nowrap}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+  .stat{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+  .stat .l{font-size:12px;color:var(--muted)}
+  .stat .n{font-weight:800;font-size:25px;color:var(--ink);margin-top:3px;font-family:var(--font-display)}
+  .stat .c{font-size:11px;color:#9aa6b6;margin-top:2px}
+
+  .panels{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:18px;align-items:start}
+  .panel{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:18px}
+  .panel-head{display:flex;justify-content:space-between;align-items:center}
+  .panel-head h3{font-size:15px;font-weight:800}
+  select.filter{border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:12px;font-family:var(--font-body);color:var(--ink);background:var(--white);cursor:pointer}
+
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:11.5px;padding:0 6px 8px;border-bottom:1px solid var(--border)}
+  td{padding:10px 6px;border-bottom:1px solid var(--border);color:var(--ink)}
+  tr.ship-row{cursor:pointer}
+  tr.ship-row:hover td{background:var(--bg)}
+  tr.ship-row.selected td{background:var(--blue-bg)}
+  tr:last-child td{border-bottom:none}
+  .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700}
+  .pill.good{background:var(--good-bg);color:var(--good-ink)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .pill.info{background:var(--info-bg);color:var(--info-ink)}
+  .caption{font-size:11.5px;color:#9aa6b6;margin-top:10px}
+
+  .track-id{font-size:12.5px;color:var(--muted);margin:4px 0 12px}
+  .status-chip{display:inline-block;background:var(--info-bg);color:var(--info-ink);font-weight:800;font-size:11px;letter-spacing:.04em;border-radius:6px;padding:7px 12px;margin-bottom:16px}
+  .timeline{position:relative;padding-left:22px}
+  .timeline .step{position:relative;padding-bottom:20px}
+  .timeline .step:last-child{padding-bottom:0}
+  .timeline .step::before{content:'';position:absolute;left:-22px;top:3px;width:11px;height:11px;border-radius:50%;background:var(--good-ink);border:2px solid var(--good-ink)}
+  .timeline .step.pending::before{background:#fff;border-color:#c7cfdb}
+  .timeline .step::after{content:'';position:absolute;left:-17px;top:16px;bottom:-4px;width:2px;background:var(--border)}
+  .timeline .step:last-child::after{display:none}
+  .timeline .step b{font-size:13px;color:var(--ink);display:block}
+  .timeline .step span{font-size:11.5px;color:var(--muted)}
+  .timeline .step.pending span{color:#aab4c4}
+
+  .sim-btn{margin-top:16px;width:100%;background:var(--gold);color:var(--navy);border:none;border-radius:8px;padding:10px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:var(--font-body)}
+  .sim-btn:hover{filter:brightness(1.05)}
+
+  /* routes view */
+  .route-card{border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:18px;cursor:pointer;transition:border-color .15s,background .15s}
+  .route-card:hover{border-color:var(--blue)}
+  .route-card.selected{border-color:var(--blue);background:var(--blue-bg)}
+  .route-card .rid{width:46px;height:46px;border-radius:9px;background:var(--blue-bg);color:var(--blue);font-family:var(--font-display);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .route-card .info{flex:1;min-width:0}
+  .route-card .info b{font-size:14.5px;color:var(--ink)}
+  .route-card .info .meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .route-card .progress{flex:1;max-width:220px}
+  .route-card .progress .bar-track{height:7px;border-radius:99px;background:var(--border);overflow:hidden}
+  .route-card .progress .bar-fill{height:100%;background:var(--blue)}
+  .route-card .progress .lbl{font-size:11px;color:var(--muted);margin-top:5px}
+  .route-card .status{flex-shrink:0}
+
+  /* reports view */
+  .report-row{display:grid;grid-template-columns:70px 1fr 50px;align-items:center;gap:12px}
+  .report-row .day{font-size:12.5px;color:var(--muted);font-weight:600}
+  .report-row .bar-track{height:14px;border-radius:7px;background:var(--bg);overflow:hidden}
+  .report-row .bar-fill{height:100%;border-radius:7px;background:var(--blue)}
+  .report-row .val{font-size:12.5px;font-weight:700;color:var(--ink);text-align:right}
+
+  /* VRP route-optimization demo */
+  .kicker{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+  .small-note{font-size:12.5px;color:var(--muted);line-height:1.6;max-width:72ch;margin:10px 0 0}
+  .small-note b{color:var(--ink)}
+  .vrp-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-top:18px}
+  @media (max-width:800px){.vrp-grid{grid-template-columns:1fr}}
+  .vrp-legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .vrp-legend span{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:14px;height:3px;display:inline-block;border-radius:2px}
+  .vrp-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .vrp-stats .stat .n{font-size:22px}
+  .vrp-stats .stat .n.good{color:var(--good-ink)}
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="body-wrap">
+      <div class="sidebar">
+        <div class="logo">
+          <div class="mark">O</div>
+          <div class="name">OLVA<span>CONNECT</span></div>
+        </div>
+        <div class="ws-label">WORKSPACE</div>
+        <button class="nav-item active" data-tab="overview"><span class="num">01</span> Overview</button>
+        <button class="nav-item" data-tab="shipments"><span class="num">02</span> Shipments</button>
+        <button class="nav-item" data-tab="routes"><span class="num">03</span> Routes</button>
+        <button class="nav-item" data-tab="reports"><span class="num">04</span> Reports</button>
+        <div class="sidebar-foot">Operations manager<span>Lima pilot hub</span></div>
+      </div>
+      <div class="main">
+        <div class="main-head">
+          <div>
+            <h2 id="view-title">Operations overview</h2>
+            <p id="view-sub">Monitor shipments, routes and warehouse performance.</p>
+          </div>
+          <div class="pilot-pill">Pilot &middot; Today</div>
+        </div>
+
+        <!-- 01 OVERVIEW -->
+        <div class="view" id="view-overview">
+          <div class="stats">
+            <div class="stat"><div class="l">On-time delivery</div><div class="n">92%</div><div class="c">Example rate</div></div>
+            <div class="stat"><div class="l">Avg. warehouse wait</div><div class="n">18 min</div><div class="c">Example wait</div></div>
+            <div class="stat"><div class="l">Tracking completeness</div><div class="n">96%</div><div class="c">Example rate</div></div>
+            <div class="stat"><div class="l">Distance per route</div><div class="n">73 km</div><div class="c">Example distance</div></div>
+          </div>
+
+          <div class="panels">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Recent shipments</h3>
+                <select class="filter" id="status-filter">
+                  <option value="all">All statuses</option>
+                  <option value="On route">On route</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Needs review">Needs review</option>
+                  <option value="At hub">At hub</option>
+                </select>
+              </div>
+              <table>
+                <thead><tr><th>Tracking ID</th><th>Destination</th><th>Last checkpoint</th><th>Status</th></tr></thead>
+                <tbody id="ship-tbody"></tbody>
+              </table>
+              <div class="caption">Illustrative shipment records &middot; showing the 4 most recent</div>
+            </div>
+
+            <div class="panel">
+              <h3>Shipment tracking</h3>
+              <div class="track-id" id="track-id">OL-10024 &bull; Surco</div>
+              <div class="status-chip" id="track-status">OUT FOR DELIVERY</div>
+              <div class="timeline" id="track-timeline"></div>
+              <button class="sim-btn" id="sim-btn">Simulate next scan</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 SHIPMENTS -->
+        <div class="view" id="view-shipments" style="display:none">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>All shipments &middot; today</h3>
+              <select class="filter" id="status-filter-2">
+                <option value="all">All statuses</option>
+                <option value="On route">On route</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Needs review">Needs review</option>
+                <option value="At hub">At hub</option>
+              </select>
+            </div>
+            <table>
+              <thead><tr><th>Tracking ID</th><th>Destination</th><th>Last checkpoint</th><th>ETA</th><th>Status</th></tr></thead>
+              <tbody id="all-ship-tbody"></tbody>
+            </table>
+            <div class="caption">Illustrative shipment records &middot; full log</div>
+          </div>
+        </div>
+
+        <!-- 03 ROUTES -->
+        <div class="view" id="view-routes" style="display:none">
+          <div class="panel">
+            <h3>Active routes &middot; Lima pilot hub</h3>
+            <p class="small-note" style="margin-top:4px;">Click a route to see its stops and how the system orders them.</p>
+            <div id="routes-list" style="margin-top:14px;display:flex;flex-direction:column;gap:12px;"></div>
+          </div>
+
+          <div class="panel" style="margin-top:14px;">
+            <div class="panel-head">
+              <div>
+                <h3 id="route-detail-title">Carlos M.&rsquo;s route</h3>
+                <p class="small-note" id="route-detail-sub" style="margin-top:4px;">Vehicle 03 &middot; 8 stops &middot; before vs. after ordering the stops</p>
+              </div>
+              <span class="pill info" id="route-detail-pill">In progress</span>
+            </div>
+            <div class="vrp-grid" style="margin-top:16px;">
+              <div>
+                <svg id="route-svg" viewBox="0 0 600 400" style="width:100%;height:auto;border-radius:10px;background:var(--bg)" role="img" aria-label="Map of this route's stops with the original order in gold and the optimized order in blue"></svg>
+                <div class="vrp-legend">
+                  <span><i class="swatch" style="background:var(--accent-ie)"></i>Before &middot; stops in the order they came in</span>
+                  <span><i class="swatch" style="background:var(--blue)"></i>After &middot; optimized order</span>
+                </div>
+                <button class="sim-btn" id="route-regen" style="margin-top:12px;">Recalculate this route</button>
+              </div>
+              <div>
+                <div class="vrp-stats">
+                  <div class="stat"><div class="l">Before (km, illustrative)</div><div class="n" id="dist-naive">&mdash;</div></div>
+                  <div class="stat"><div class="l">After (km)</div><div class="n" id="dist-opt">&mdash;</div></div>
+                  <div class="stat"><div class="l">Distance saved</div><div class="n good" id="dist-save">&mdash;</div></div>
+                  <div class="stat"><div class="l">Time saved on this route</div><div class="n good" id="time-save">&mdash;</div></div>
+                </div>
+                <p class="small-note" style="margin-top:14px;">This is the same idea behind the whole platform: the system decides the stop order before the driver leaves, instead of following stops in the order they were assigned. In production this ordering would come from <b>Google Maps Platform's Route Optimization API</b>; the driver's phone still shows Google Maps for turn-by-turn navigation.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 04 REPORTS -->
+        <div class="view" id="view-reports" style="display:none">
+          <div class="stats">
+            <div class="stat"><div class="l">Shipments this week</div><div class="n">214</div><div class="c">Example volume</div></div>
+            <div class="stat"><div class="l">Avg. on-time rate</div><div class="n">90%</div><div class="c">Example rate</div></div>
+            <div class="stat"><div class="l">Avg. warehouse wait</div><div class="n">21 min</div><div class="c">Example wait</div></div>
+            <div class="stat"><div class="l">SUSALUD-type incidents</div><div class="n">0</div><div class="c">Example count</div></div>
+          </div>
+          <div class="panel" style="margin-top:14px;">
+            <h3>On-time delivery &middot; last 7 days</h3>
+            <div id="reports-chart" style="margin-top:14px;display:flex;flex-direction:column;gap:10px;"></div>
+            <div class="caption">Illustrative weekly trend, not live operational data</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  var shipments = [
+    {id:"OL-10024", dest:"Surco",     checkpoint:"Loaded",    status:"On route",     eta:"12:40",
+     steps:[{t:"Received",time:"08:10",loc:"Lima hub",done:true},{t:"Sorted",time:"09:05",loc:"Lima hub",done:true},{t:"Loaded",time:"10:20",loc:"Vehicle 03",done:true},{t:"Delivered",time:"Pending confirmation",done:false}]},
+    {id:"OL-10025", dest:"Miraflores",checkpoint:"Delivered", status:"Delivered",    eta:"Delivered",
+     steps:[{t:"Received",time:"07:40",loc:"Lima hub",done:true},{t:"Sorted",time:"08:20",loc:"Lima hub",done:true},{t:"Loaded",time:"09:10",loc:"Vehicle 01",done:true},{t:"Delivered",time:"11:02",loc:"Recipient confirmed",done:true}]},
+    {id:"OL-10026", dest:"San Isidro",checkpoint:"Sorted",    status:"Needs review", eta:"13:15",
+     steps:[{t:"Received",time:"08:55",loc:"Lima hub",done:true},{t:"Sorted",time:"09:40",loc:"Lima hub",done:true},{t:"Loaded",time:"Pending confirmation",done:false},{t:"Delivered",time:"Pending confirmation",done:false}]},
+    {id:"OL-10027", dest:"Lince",     checkpoint:"Received",  status:"At hub",       eta:"14:05",
+     steps:[{t:"Received",time:"09:50",loc:"Lima hub",done:true},{t:"Sorted",time:"Pending confirmation",done:false},{t:"Loaded",time:"Pending confirmation",done:false},{t:"Delivered",time:"Pending confirmation",done:false}]},
+    {id:"OL-10028", dest:"Callao",    checkpoint:"Delivered", status:"Delivered",    eta:"Delivered",
+     steps:[{t:"Received",time:"07:05",loc:"Lima hub",done:true},{t:"Sorted",time:"07:50",loc:"Lima hub",done:true},{t:"Loaded",time:"08:30",loc:"Vehicle 02",done:true},{t:"Delivered",time:"10:12",loc:"Recipient confirmed",done:true}]},
+    {id:"OL-10029", dest:"Barranco",  checkpoint:"Loaded",    status:"On route",     eta:"13:50",
+     steps:[{t:"Received",time:"08:30",loc:"Lima hub",done:true},{t:"Sorted",time:"09:15",loc:"Lima hub",done:true},{t:"Loaded",time:"10:05",loc:"Vehicle 04",done:true},{t:"Delivered",time:"Pending confirmation",done:false}]},
+    {id:"OL-10030", dest:"Ate",       checkpoint:"Received",  status:"At hub",       eta:"15:20",
+     steps:[{t:"Received",time:"10:05",loc:"Lima hub",done:true},{t:"Sorted",time:"Pending confirmation",done:false},{t:"Loaded",time:"Pending confirmation",done:false},{t:"Delivered",time:"Pending confirmation",done:false}]},
+    {id:"OL-10031", dest:"San Borja", checkpoint:"Sorted",    status:"Needs review", eta:"14:40",
+     steps:[{t:"Received",time:"09:10",loc:"Lima hub",done:true},{t:"Sorted",time:"09:58",loc:"Lima hub",done:true},{t:"Loaded",time:"Pending confirmation",done:false},{t:"Delivered",time:"Pending confirmation",done:false}]}
+  ];
+  var recent = shipments.slice(0,4);
+  var selectedId = recent[0].id;
+
+  var routes = [
+    {id:"R-01", driver:"Carlos M.", vehicle:"Vehicle 03", stops:8, done:5, status:"In progress", distance:"24 km"},
+    {id:"R-02", driver:"Lucía F.", vehicle:"Vehicle 01", stops:6, done:6, status:"Completed",  distance:"18 km"},
+    {id:"R-03", driver:"Jorge P.", vehicle:"Vehicle 04", stops:9, done:3, status:"In progress", distance:"31 km"},
+    {id:"R-04", driver:"Mariana Q.", vehicle:"Vehicle 02", stops:7, done:0, status:"Not started", distance:"22 km"}
+  ];
+
+  var weekReport = [
+    {day:"Mon", pct:88}, {day:"Tue", pct:91}, {day:"Wed", pct:85}, {day:"Thu", pct:93},
+    {day:"Fri", pct:90}, {day:"Sat", pct:94}, {day:"Sun", pct:89}
+  ];
+
+  var statusClass = {"On route":"info","Delivered":"good","Needs review":"warn","At hub":"info"};
+  var routeStatusClass = {"In progress":"info","Completed":"good","Not started":"warn"};
+
+  function renderTable(){
+    var filter = document.getElementById('status-filter').value;
+    var tbody = document.getElementById('ship-tbody');
+    tbody.innerHTML = recent
+      .filter(function(s){ return filter==='all' || s.status===filter; })
+      .map(function(s){
+        var sel = s.id===selectedId ? ' selected' : '';
+        return '<tr class="ship-row'+sel+'" data-id="'+s.id+'">'+
+          '<td><b>'+s.id+'</b></td><td>'+s.dest+'</td><td>'+s.checkpoint+'</td>'+
+          '<td><span class="pill '+statusClass[s.status]+'">'+s.status+'</span></td></tr>';
+      }).join('');
+    Array.prototype.forEach.call(tbody.querySelectorAll('.ship-row'), function(row){
+      row.addEventListener('click', function(){ selectedId = row.getAttribute('data-id'); renderTable(); renderTracking(); });
+    });
+  }
+
+  function renderAllShipments(){
+    var filter = document.getElementById('status-filter-2').value;
+    var tbody = document.getElementById('all-ship-tbody');
+    tbody.innerHTML = shipments
+      .filter(function(s){ return filter==='all' || s.status===filter; })
+      .map(function(s){
+        return '<tr><td><b>'+s.id+'</b></td><td>'+s.dest+'</td><td>'+s.checkpoint+'</td><td>'+s.eta+'</td>'+
+          '<td><span class="pill '+statusClass[s.status]+'">'+s.status+'</span></td></tr>';
+      }).join('');
+  }
+
+  var selectedRouteId = routes[0].id;
+
+  function renderRoutes(){
+    document.getElementById('routes-list').innerHTML = routes.map(function(r){
+      var pct = Math.round((r.done/r.stops)*100);
+      var sel = r.id===selectedRouteId ? ' selected' : '';
+      return '<div class="route-card'+sel+'" data-id="'+r.id+'">'+
+        '<div class="rid">'+r.id+'</div>'+
+        '<div class="info"><b>'+r.driver+'</b><div class="meta">'+r.vehicle+' &middot; '+r.distance+'</div></div>'+
+        '<div class="progress"><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div>'+
+        '<div class="lbl">'+r.done+' of '+r.stops+' stops completed</div></div>'+
+        '<div class="status"><span class="pill '+routeStatusClass[r.status]+'">'+r.status+'</span></div>'+
+        '</div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.route-card'), function(card){
+      card.addEventListener('click', function(){
+        selectedRouteId = card.getAttribute('data-id');
+        renderRoutes();
+        renderRouteDetail();
+      });
+    });
+  }
+
+  function renderRouteDetail(){
+    var r = routes.find(function(x){ return x.id===selectedRouteId; }) || routes[0];
+    var lastChar = r.driver.replace(/\.$/,'').slice(-1).toLowerCase();
+    var possessive = lastChar === 's' ? "'" : "'s";
+    document.getElementById('route-detail-title').textContent = r.driver + possessive + ' route';
+    document.getElementById('route-detail-sub').textContent = r.vehicle+' · '+r.stops+' stops · before vs. after ordering the stops';
+    var pillEl = document.getElementById('route-detail-pill');
+    pillEl.textContent = r.status;
+    pillEl.className = 'pill '+routeStatusClass[r.status];
+    runRouting(r.stops, r.id);
+  }
+
+  function renderReports(){
+    var max = Math.max.apply(null, weekReport.map(function(d){ return d.pct; }));
+    document.getElementById('reports-chart').innerHTML = weekReport.map(function(d){
+      var w = Math.round((d.pct/100)*100);
+      return '<div class="report-row"><div class="day">'+d.day+'</div>'+
+        '<div class="bar-track"><div class="bar-fill" style="width:'+w+'%"></div></div>'+
+        '<div class="val">'+d.pct+'%</div></div>';
+    }).join('');
+  }
+
+  function renderTracking(){
+    var s = recent.find(function(x){ return x.id===selectedId; }) || recent[0];
+    document.getElementById('track-id').textContent = s.id+' • '+s.dest;
+    document.getElementById('track-status').textContent = s.status.toUpperCase();
+    document.getElementById('track-timeline').innerHTML = s.steps.map(function(st){
+      var pend = st.done ? '' : ' pending';
+      var meta = st.done ? (st.time+' · '+st.loc) : st.time;
+      return '<div class="step'+pend+'"><b>'+st.t+'</b><span>'+meta+'</span></div>';
+    }).join('');
+  }
+
+  document.getElementById('status-filter').addEventListener('change', renderTable);
+  document.getElementById('status-filter-2').addEventListener('change', renderAllShipments);
+
+  document.getElementById('sim-btn').addEventListener('click', function(){
+    var s = recent.find(function(x){ return x.id===selectedId; });
+    var next = s.steps.find(function(st){ return !st.done; });
+    if(!next){ return; }
+    next.done = true;
+    var hh = String(8+Math.floor(Math.random()*4)).padStart(2,'0');
+    var mm = String(Math.floor(Math.random()*60)).padStart(2,'0');
+    next.time = hh+':'+mm;
+    next.loc = next.t==='Delivered' ? 'Recipient confirmed' : (next.t==='Loaded' ? 'Vehicle 0'+(1+Math.floor(Math.random()*4)) : 'Lima hub');
+    s.checkpoint = next.t;
+    if(next.t==='Delivered'){ s.status = 'Delivered'; }
+    else if(next.t==='Loaded'){ s.status = 'On route'; }
+    else if(next.t==='Sorted'){ s.status = 'Needs review'; }
+    renderTable();
+    renderTracking();
+  });
+
+  var tabs = {
+    overview:{title:'Operations overview', sub:'Monitor shipments, routes and warehouse performance.'},
+    shipments:{title:'Shipments', sub:'Every shipment moving through the Lima pilot hub today.'},
+    routes:{title:'Routes', sub:'Driver routes assigned by the dispatch optimizer today.'},
+    reports:{title:'Reports', sub:'Weekly performance trend for the Board.'}
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function(btn){
+    btn.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var key = btn.getAttribute('data-tab');
+      var tab = tabs[key];
+      document.getElementById('view-title').textContent = tab.title;
+      document.getElementById('view-sub').textContent = tab.sub;
+      Array.prototype.forEach.call(document.querySelectorAll('.view'), function(v){ v.style.display = 'none'; });
+      document.getElementById('view-'+key).style.display = '';
+    });
+  });
+
+  renderTable();
+  renderTracking();
+  renderAllShipments();
+  renderRoutes();
+  renderReports();
+
+  /* ---------- VRP route-optimization demo (Routes view) ---------- */
+  function rnd(min,max){ return Math.random()*(max-min)+min; }
+  function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+  function fmt1(n){ return n.toFixed(1); }
+  var DEPOT = {x:60,y:200};
+  var SCALE_KM = 0.055;
+
+  function genStops(n){
+    var pts=[];
+    for(var i=0;i<n;i++){ pts.push({x:rnd(140,580), y:rnd(30,370)}); }
+    return pts;
+  }
+  function routeLength(order){
+    var total=0, prev=DEPOT;
+    order.forEach(function(p){ total+=dist(prev,p); prev=p; });
+    total+=dist(prev,DEPOT);
+    return total;
+  }
+  function nearestNeighborOrder(stops){
+    var remaining=stops.slice(), order=[], cur=DEPOT;
+    while(remaining.length){
+      var bestIdx=0, bestD=Infinity;
+      remaining.forEach(function(p,i){ var d=dist(cur,p); if(d<bestD){bestD=d;bestIdx=i;} });
+      cur=remaining.splice(bestIdx,1)[0];
+      order.push(cur);
+    }
+    return order;
+  }
+  function drawRoutes(stops, naiveOrder, optOrder){
+    var svg=document.getElementById('route-svg');
+    if(!svg){ return; }
+    var parts=[];
+    function path(order,color,dash){
+      var d='M'+DEPOT.x+' '+DEPOT.y;
+      order.forEach(function(p){ d+=' L'+p.x.toFixed(1)+' '+p.y.toFixed(1); });
+      d+=' L'+DEPOT.x+' '+DEPOT.y;
+      return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.2" '+(dash?'stroke-dasharray="6 5"':'')+' opacity="0.9"/>';
+    }
+    parts.push(path(naiveOrder,'var(--accent-ie)',true));
+    parts.push(path(optOrder,'var(--blue)',false));
+    parts.push('<circle cx="'+DEPOT.x+'" cy="'+DEPOT.y+'" r="9" fill="var(--ink)"/><text x="'+(DEPOT.x+14)+'" y="'+(DEPOT.y+4)+'" font-size="12" fill="var(--ink)" font-family="Inter, sans-serif">Depot</text>');
+    stops.forEach(function(p,i){
+      parts.push('<circle cx="'+p.x+'" cy="'+p.y+'" r="6" fill="var(--white)" stroke="var(--muted)" stroke-width="1.5"/>');
+      parts.push('<text x="'+(p.x+9)+'" y="'+(p.y+4)+'" font-size="10" fill="var(--muted)" font-family="Inter, sans-serif">'+(i+1)+'</text>');
+    });
+    svg.innerHTML=parts.join('');
+  }
+  function runRouting(n){
+    if(!document.getElementById('route-svg')){ return; }
+    var count = Math.max(3, Math.min(12, n||10));
+    var stops=genStops(count);
+    var naiveOrder=stops.slice();
+    var optOrder=nearestNeighborOrder(stops);
+    var naiveLen=routeLength(naiveOrder)*SCALE_KM;
+    var optLen=routeLength(optOrder)*SCALE_KM;
+    var naiveTime=naiveLen/20*60 + stops.length*3;
+    var optTime=optLen/20*60 + stops.length*3;
+    var kmSaved=naiveLen-optLen;
+    var distSavePct=(1-optLen/naiveLen)*100;
+    var timeSaveMin=naiveTime-optTime;
+    document.getElementById('dist-naive').textContent=fmt1(naiveLen)+' km';
+    document.getElementById('dist-opt').textContent=fmt1(optLen)+' km';
+    document.getElementById('dist-save').textContent=fmt1(kmSaved)+' km ('+fmt1(distSavePct)+'%)';
+    document.getElementById('time-save').textContent=Math.round(timeSaveMin)+' min';
+    drawRoutes(stops,naiveOrder,optOrder);
+  }
+  var routeRegenBtn = document.getElementById('route-regen');
+  if(routeRegenBtn){
+    routeRegenBtn.addEventListener('click', function(){
+      var r = routes.find(function(x){ return x.id===selectedRouteId; }) || routes[0];
+      runRouting(r.stops);
+    });
+  }
+  renderRouteDetail();
+})();
+</script>
+</body>
+</html>
